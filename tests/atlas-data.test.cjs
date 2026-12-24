@@ -53,7 +53,7 @@ const date = (s, label) => {
 };
 
 test('every country has one list of non-duplicate meeting-language rows', () => {
-  const keys = new Set(['name','family','note','source','sourceLabel','sourceDate','method','publication']);
+  const keys = new Set(['name','family','note','source','sourceLabel','sourceDate','method','publication','meetingSample','officialFigure']);
   assert.ok(families.unclassified);
   for (const f of Object.values(families)) {
     text(f.name,'family name');
@@ -87,4 +87,51 @@ test('every country has one list of non-duplicate meeting-language rows', () => 
 test('public changelog entries are dated and not empty', () => {
   assert.ok(atlasUpdates.length > 0);
   for (const u of atlasUpdates) { date(u.date,'change'); text(u.label,'change label'); text(u.note,'change note'); }
+});
+
+test('Spain locator samples and official reports remain separate and aggregate only', () => {
+  const spain=atlas.find(c=>c.id==='ESP');
+  const locations=['Spain','Canary Islands','Madrid','Balearic Islands','Catalonia'];
+  for(const row of spain.languages){
+    if(row.name==='Portuguese (Portugal)') { assert.equal(row.meetingSample,null); continue; }
+    const s=row.meetingSample;
+    assert.deepEqual(Object.keys(s).sort(),['cards','groups','untyped','views']);
+    assert.ok([s.cards,s.groups,s.untyped].every(x=>Number.isSafeInteger(x)&&x>=0));
+    assert.equal(s.cards,s.groups+s.untyped);
+    unique(s.views.map(v=>v.location),row.name+' sample locations');
+    assert.ok(s.views.length && s.cards>=Math.max(...s.views.map(v=>v.observedCards)));
+    assert.ok(s.cards<=s.views.reduce((a,v)=>a+v.observedCards,0));
+    const languageGuids=new Set();
+    for(const v of s.views){
+      assert.deepEqual(Object.keys(v).sort(),['location','observedAt','observedCards','url']);
+      assert.ok(locations.includes(v.location));
+      assert.match(v.observedAt,/^2026-12-24T\d\d:\d\d:\d\dZ$/);
+      assert.ok(Number.isSafeInteger(v.observedCards)&&v.observedCards>=0);
+      site(v.url,'locator view',true);
+      const u=new URL(v.url);
+      assert.equal(u.origin,'https://hub.jw.org');
+      assert.equal(u.pathname,'/meetings/en');
+      assert.deepEqual([...u.searchParams.keys()],['q']);
+      const q=JSON.parse(u.searchParams.get('q'));
+      assert.deepEqual(Object.keys(q).sort(),['languageGuids','location','meetingType']);
+      assert.equal(q.location,v.location);
+      assert.equal(q.meetingType,'meetings');
+      assert.equal(q.languageGuids.length,1);
+      assert.match(q.languageGuids[0],/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/);
+      languageGuids.add(q.languageGuids[0]);
+    }
+    assert.equal(languageGuids.size,1);
+  }
+  const official=spain.languages.filter(x=>x.officialFigure).map(x=>[x.name,x.officialFigure]);
+  assert.equal(official.length,4);
+  const verified={Basque:[5,null,'2025-08-13'],Galician:[17,null,'2025-08-13'],Valencian:[15,null,'2025-08-13'],'Spanish Sign Language':[38,4,'2026-07-31']};
+  for(const [name,x] of official){
+    assert.deepEqual(Object.keys(x).sort(),['congregations','date','groups','url']);
+    assert.deepEqual([x.congregations,x.groups,x.date],verified[name]);
+    date(x.date,name+' official report date');site(x.url,name+' official source',true);
+  }
+  for(const other of atlas.filter(x=>x.id!=='ESP')) for(const row of other.languages){
+    assert.equal(row.meetingSample,undefined);
+    assert.equal(row.officialFigure,undefined);
+  }
 });
