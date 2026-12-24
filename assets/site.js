@@ -7,6 +7,14 @@ const normalize=s=>s.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase(
 const map=get('map'), byID=new Map(), markers=new Map();
 const whole=[0,-20,960,393], focused=[229,23,500,297], close=[353,32,255,270]; let zoom=0, mode='map', selected='ESP', shown=[];
 const countryNames=new Map(window.atlas.map(c=>[c.id,c]));
+const families=window.families;
+for(const [id,family] of Object.entries(families)){
+ const option=create('option',null,family.name);option.value=id;get('family').append(option);
+}
+for(const item of window.atlasUpdates){
+ const li=create('li'), time=create('time',null,item.date);time.dateTime=item.date;
+ li.append(time,create('strong',null,item.label),create('p',null,item.note));get('update-items').append(li);
+}
 for(let x=75;x<=900;x+=90)get('graticule').append(svg('path',{d:`M${x},8V373`,class:'gridline'}));
 for(let y=45;y<=365;y+=53)get('graticule').append(svg('path',{d:`M0,${y}H960`,class:'gridline'}));
 for(const [id,name,d] of window.world){
@@ -22,39 +30,49 @@ for(const c of window.atlas){
 const countryButtons=new Map();
 for(const c of window.atlas){const b=create('button',null,c.name);b.type='button';b.addEventListener('click',()=>select(c.id));get('countries').append(b);countryButtons.set(c.id,b);}
 function link(url,text){const a=create('a',null,text);a.href=url;return a;}
-function sourceLinks(l){const p=create('div','sources');p.append(link(l.source,l.sourceLabel+(l.year?` · ${l.year}`:'')));if(l.extra)p.append(link(l.extra.url,l.extra.label));if(l.local)p.append(link(l.local,l.localLabel||'Country evidence'));return p;}
-function select(id){selected=id;render();}
+function sourceLinks(l){
+ const p=create('div','sources');p.append(link(l.source,l.sourceLabel+' · '+l.sourceDate));
+ const item=l.publication;
+ if(item){const q=create('p','publication');q.append(create('strong',null,'Publication: '),link(item.url,item.title),create('span',null,' · '+item.date));p.append(q);}
+ else p.append(create('p','publication','Dated publication not yet verified'));
+ return p;
+}
+function familyChip(l){const f=families[l.family], chip=create('span','family-chip',f.name);chip.style.setProperty('--family',f.color);return chip;}
+function select(id){if(id==='CHL'||selected==='CHL'){zoom=0;}selected=id;render();drawZoom();}
 function filters(){
-  const q=normalize(get('search').value);
-  return window.atlas.map(c=>({...c,languages:c.languages.filter(l=>!q||[c.name,...(c.aliases||[])].some(name=>normalize(name).includes(q))||normalize(l.name).includes(q))})).filter(c=>c.languages.length);
+  const q=normalize(get('search').value), family=get('family').value;
+  return window.atlas.map(c=>({...c,languages:c.languages.filter(l=>(!family||l.family===family)&&(!q||[c.name,...(c.aliases||[])].some(name=>normalize(name).includes(q))||normalize(l.name).includes(q)))})).filter(c=>c.languages.length);
 }
 function render(){
- shown=filters(); get('map-key-gap').textContent=get('search').value.trim()?'No match or no verified data':'No verified data'; if(!shown.some(c=>c.id===selected))selected=shown[0]?.id||null;
+ shown=filters(); get('map-key-gap').textContent=(get('family').value||get('search').value.trim())?'No match or no verified data':'No verified data'; if(!shown.some(c=>c.id===selected))selected=shown[0]?.id||null;
  for(const c of window.atlas){
-   const visible=shown.some(s=>s.id===c.id), active=c.id===selected;
+   const current=shown.find(s=>s.id===c.id), visible=!!current, active=c.id===selected;
+   const f=new Set(current?.languages.map(l=>l.family));
+   const color=f.size===1?families[[...f][0]].color:null;
    byID.get(c.id)?.classList.toggle('featured',visible);byID.get(c.id)?.classList.toggle('active',active);
    const g=markers.get(c.id);g.toggleAttribute('hidden',!visible);g.classList.toggle('active',active);g.setAttribute('aria-pressed',String(active));
+   const circle=g.querySelector('circle');circle.style.fill=color||'';
+   const mapFeature=byID.get(c.id);if(mapFeature)mapFeature.style.setProperty('--country-family',color||'');
    const b=countryButtons.get(c.id);b.hidden=!visible;b.setAttribute('aria-pressed',String(active));
  }
  get('countries').hidden=!shown.length;
  const country=shown.find(c=>c.id===selected), detail=get('detail');detail.replaceChildren();
  if(country){
-  detail.append(create('div','eyekicker',country.region.toUpperCase()),create('h2',null,country.name),create('p','count',`${country.languages.length} documented ${country.languages.length===1?'language':'languages'} in this view`));
+  detail.append(create('div','eyekicker',country.region.toUpperCase()),create('h2',null,country.name),create('p','count',`${country.languages.length} documented meeting ${country.languages.length===1?'language':'languages'} in this view`));
   if(country.coverage)detail.append(create('p','count coverage',country.coverage));
   for(const l of country.languages){
    const compact=country.languages.length>8;
    const row=create(compact?'details':'div','entry');
    const title=create(compact?'summary':'h3',null,l.name);
-   row.append(title,create('p',null,l.note),sourceLinks(l));detail.append(row);
+   row.append(title,familyChip(l),create('p',null,l.note),sourceLinks(l));detail.append(row);
   }
  }else detail.append(create('div','eyekicker','SEARCH'),create('h2',null,'No matches'),create('p','count','No documented entries match this search. Try another country or language, or clear the filter.'));
  const rows=get('rows');rows.replaceChildren();const count=shown.reduce((sum,c)=>sum+c.languages.length,0);get('caption').textContent=count?`${count} documented ${count===1?'entry':'entries'} across ${shown.length} ${shown.length===1?'country':'countries'}`:'No matches. Try another search or clear the filter.';
- for(const c of [...shown].sort((a,b)=>a.name.localeCompare(b.name))){for(const l of c.languages){const row=create('tr'), cell=create('td');cell.append(sourceLinks(l));const lang=create('td',null,l.name);row.append(create('td',null,c.name),lang,cell);rows.append(row);}}
+ for(const c of [...shown].sort((a,b)=>a.name.localeCompare(b.name))){for(const l of c.languages){const row=create('tr'), cell=create('td');cell.append(sourceLinks(l));const lang=create('td',null,l.name);lang.append(familyChip(l));row.append(create('td',null,c.name),lang,cell);rows.append(row);}}
 }
 function drawZoom(){
- const narrow=window.matchMedia('(max-width:760px)').matches;
- map.setAttribute('viewBox',(zoom===2?close:zoom===1||narrow?focused:whole).join(' '));
- const mozLabel=markers.get('MOZ').querySelector('text');mozLabel.setAttribute('x',zoom===2?'-13':'13');mozLabel.setAttribute('text-anchor',zoom===2?'end':'start');
+ map.setAttribute('viewBox',(selected==='CHL'&&zoom>0?(zoom===2?[193,190,258,190]:[105,145,465,245]):zoom===2?close:zoom===1?focused:whole).join(' '));
+ const mozLabel=markers.get('MOZ')?.querySelector('text');if(mozLabel){mozLabel.setAttribute('x',zoom===2?'-13':'13');mozLabel.setAttribute('text-anchor',zoom===2?'end':'start');}
  get('minus').disabled=zoom===0;get('plus').disabled=zoom===2;
 }
 get('plus').addEventListener('click',()=>{if(zoom<2)zoom = window.matchMedia('(max-width:760px)').matches?2:zoom+1;drawZoom();});
@@ -64,4 +82,4 @@ for(const e of document.querySelectorAll('[data-mode]'))e.addEventListener('clic
  mode=e.dataset.mode; for(const item of document.querySelectorAll('[data-mode]'))item.setAttribute('aria-pressed',String(item===e));
  get('mapview').hidden=mode!=='map';get('tableview').hidden=mode!=='table';
 });
-get('search').addEventListener('input',render);drawZoom();render();
+get('search').addEventListener('input',()=>{render();drawZoom();});get('family').addEventListener('change',()=>{render();drawZoom();});drawZoom();render();

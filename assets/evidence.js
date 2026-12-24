@@ -1,65 +1,51 @@
-const spain = 'https://www.jw.org/en/news/region/spain/The-Good-News-According-to-Matthew-and-Acts-of-Apostles-Released-in-Three-Languages-in-Spain/';
+'use strict';
+const sourceSign = 'https://github.com/HALCONDEORO/jw-sign-language-map/blob/1bcee93fa399573e7712fec27f461c4572dd9d1e/evidence.json';
+const locatorIreland = 'https://hub.jw.org/meetings/en?q=%7B%22meetingType%22:%22meetings%22,%22location%22:%22Ireland%22%7D';
+const spainRelease = 'https://www.jw.org/en/news/region/spain/The-Good-News-According-to-Matthew-and-Acts-of-Apostles-Released-in-Three-Languages-in-Spain/';
+const catalanRelease = 'https://www.jw.org/en/news/region/spain/New-World-Translation-of-the-Holy-Scriptures-Released-in-Catalan/';
+const spanishSLRelease = 'https://www.jw.org/es/noticias/region/internacionales/Julio-de-2026-Se-publican-libros-de-la-Biblia-en-cinco-idiomas/';
+const mozSLRelease = 'https://www.jw.org/en/news/region/mozambique/Book-of-Matthew-Released-in-Mozambican-Sign-Language/';
+const changanaRelease = 'https://www.jw.org/en/news/region/mozambique/Complete-New-World-Translation-Released-in-Changana-Mozambique/';
+const turkishRelease = 'https://www.jw.org/en/news/region/global/Bible-Books-Released-in-13-Languages-During-August-2025/';
+const chedungunReport = 'https://www.jw.org/es/noticias/region/chile/Se-presenta-la-Traducci%C3%B3n-del-Nuevo-Mundo-de-las-Escrituras-Griegas-Cristianas-en-mapudung%C3%BAn/';
+const mapudungunRelease = 'https://www.jw.org/en/news/region/chile/New-World-Translation-of-the-Christian-Greek-Scriptures-Released-in-Mapudungun/';
+const report = (name,family,note,source,sourceDate,publication) => ({name,family,note,source,sourceLabel:'Official JW report',method:'dated-report',sourceDate,...(publication?{publication}:{})});
+const recorded = (name,family,note,publication) => ({name,family,note,source:sourceSign,sourceLabel:'Archived JW locator evidence',method:'locator-archive',sourceDate:'2026-11-22',...(publication?{publication}:{})});
+const pub = (title,date,url) => ({title,date,url});
+window.families = {
+  'indo-european': {name:'Indo-European', color:'#196965'},
+  'niger-congo': {name:'Niger-Congo', color:'#824815'},
+  'turkic': {name:'Turkic', color:'#4f5ab0'},
+  'araucanian': {name:'Araucanian', color:'#73513f'},
+  'basque': {name:'Basque (isolate)', color:'#8a376a'},
+  'unclassified': {name:'Family not verified', color:'#666c71'},
+};
 window.atlas = [
- {id:'ESP', name:'Spain', at:[470,100], label:[11,36], region:'Europe', languages:[
-  {name:'Basque', note:'Matthew and Acts were released in Basque in Spain and made available online.', source:spain, sourceLabel:'Release announcement', year:'2023'},
-  {name:'Galician', note:'Matthew and Acts were released in Galician in Spain and made available online.', source:spain, sourceLabel:'Release announcement', year:'2023'},
-  {name:'Valencian', note:'Matthew and Acts were released in Valencian in Spain and made available online.', source:spain, sourceLabel:'Release announcement', year:'2023'}]},
- {id:'IRL', name:'Ireland', at:[463,67], label:[-23,-18], region:'Europe', languages:[
-  {name:'Irish', note:'JW documents Irish-language publishing in Ireland and an Irish edition of the website.', source:'https://www.jw.org/en/jehovahs-witnesses/activities/publishing/scottish-gaelic-irish-welsh-translation/', sourceLabel:'Publishing overview'},
-  {name:'Irish Sign Language', note:'JW offers an Irish Sign Language edition. Irish law separately documents its link to Ireland.', source:'https://www.jw.org/isg/', sourceLabel:'Language edition', local:'https://www.irishstatutebook.ie/eli/2017/act/40/section/3/enacted/en/html'}]},
- {id:'MOZ', name:'Mozambique', at:[565,255], label:[13,25], region:'Africa', languages:[
-  {name:'Changana (Mozambique)', note:'A complete Changana Bible was released in Maputo and made available online.', source:'https://www.jw.org/en/news/region/mozambique/Complete-New-World-Translation-Released-in-Changana-Mozambique/', sourceLabel:'Release announcement', year:'2023'},
-  {name:'Mozambican Sign Language', note:'Matthew was released in Mozambican Sign Language in Maputo and made available online.', source:'https://www.jw.org/en/news/region/mozambique/Book-of-Matthew-Released-in-Mozambican-Sign-Language/', sourceLabel:'Release announcement', year:'2023'}]}
+  {id:'ESP', name:'Spain', aliases:['España'], at:[470,100], label:[11,36], region:'Europe', coverage:'Positive records from official reporting. Wider country verification continues.', languages:[
+    report('Basque','basque','JW reports Basque-language congregations and groups in Spain.',spainRelease,'2023-09-13',pub('Matthew and Acts','2023-09-02',spainRelease)),
+    report('Catalan','indo-european','JW reports Catalan-language congregations across Spain and Andorra and identifies activity in several regions of Spain. No combined count is used here.',catalanRelease,'2022-04-14',pub('New World Translation of the Holy Scriptures','2022-04-02',catalanRelease)),
+    report('Galician','indo-european','JW reports Galician-language congregations in Spain.',spainRelease,'2023-09-13',pub('Matthew and Acts','2023-09-02',spainRelease)),
+    report('Spanish Sign Language','unclassified','JW reports Spanish Sign Language congregations and groups in Spain.',spanishSLRelease,'2026-07-31',pub('New World Translation of the Holy Scriptures','2026-07-17',spanishSLRelease)),
+    report('Valencian','indo-european','JW reports Valencian-language congregations in Spain. Valencian is kept as the organisation’s meeting-language label.',spainRelease,'2023-09-13',pub('Matthew and Acts','2023-09-02',spainRelease)),
+  ]},
+  {id:'IRL', name:'Ireland', aliases:['Irlanda','Republic of Ireland'], at:[463,67], label:[-23,-18], region:'Europe', coverage:'Republic of Ireland only. An observed result does not make a complete country list.', languages:[
+    {name:'English',family:'indo-european',note:'JW Hub returned English weekly congregation meetings in the Republic of Ireland. The country search can include nearby territories; those results do not count.',source:locatorIreland,sourceLabel:'JW Hub weekly meetings',method:'locator',sourceDate:'2026-12-24'},
+    recorded('Irish Sign Language','unclassified','The archived JW meeting locator sample documents an Irish Sign Language congregation in the Republic of Ireland.'),
+  ]},
+  {id:'TUR', name:'Türkiye', aliases:['Turkey','Turquía'], at:[561,103], label:[13,-12], region:'Europe and Asia', coverage:'This evidence is a positive observation, not the full list of meeting languages.', languages:[
+    report('Turkish','turkic','JW documents Turkish-language congregations in Türkiye.',turkishRelease,'2025-09-09',pub('New World Translation of the Holy Scriptures (revised edition)','2025-08-22',turkishRelease)),
+    recorded('Turkish Sign Language','unclassified','The archived JW meeting locator sample documents Turkish Sign Language groups in Türkiye.'),
+  ]},
+  {id:'MOZ', name:'Mozambique', at:[565,255], label:[13,25], region:'Africa', languages:[
+    report('Changana (Mozambique)','niger-congo','JW reports Changana-language congregations in Mozambique.',changanaRelease,'2023-06-22',pub('New World Translation of the Holy Scriptures','2023-06-18',changanaRelease)),
+    report('Mozambican Sign Language','unclassified','JW reports Mozambican Sign Language congregations and groups in Mozambique.',mozSLRelease,'2023-07-13',pub('Book of Matthew','2023-07-09',mozSLRelease)),
+  ]},
+  {id:'CHL', name:'Chile', at:[312,291], label:[-14,17], region:'South America', coverage:'First positive records. Wider country verification continues.', languages:[
+    report('Chedungun','araucanian','The JW report on Chile’s Mapudungun field identifies Chedungun-language congregations separately. The release it reports is in Mapudungun, not Chedungun.',chedungunReport,'2022-06-13'),
+    recorded('Chilean Sign Language','unclassified','The archived JW meeting locator sample documents Chilean Sign Language congregations and groups in Chile.'),
+    report('Mapudungun','araucanian','JW documents Mapudungun-language congregations in Chile, including the formation of the first one there in 2010.',mapudungunRelease,'2022-06-13',pub('New World Translation of the Christian Greek Scriptures','2022-06-05',mapudungunRelease)),
+  ]},
 ];
-
-// Country links supported by the named public sources, not by meeting locator results.
-const cso = 'https://data.gov.ie/dataset/f5029-ident-and-present-in-the-state-who-spoke-a-language-other-than-irish-or-english-at-home-9896';
-const wol = 'https://wol.jw.org/en/wol/li/r1/lp-e';
-const cldr = 'https://www.unicode.org/cldr/charts/50/supplemental/territory_language_information.html';
-const jw = path => `https://www.jw.org/${path}/`;
-const evidence = (name,note,source,sourceLabel,local,localLabel) => ({name,note,source,sourceLabel,local,localLabel});
-const english = evidence('English','English is an official language of Ireland. JW publishes an English-language edition.',jw('en'),'English edition','https://www.irishstatutebook.ie/eli/cons/en/','Constitution of Ireland');
-const exactLibraryNames = [
- 'Afrikaans','Albanian','Arabic','Bengali','Bosnian','Bulgarian','Croatian','Czech','Danish','Dutch','Edo','Estonian','Finnish','French','Georgian','German','Greek','Hebrew','Hindi','Hungarian','Igbo','Italian','Japanese','Korean','Latvian','Lingala','Lithuanian','Malay','Malayalam','Nepali','Pashto','Persian','Polish'
+window.atlasUpdates = [
+  {date:'2026-12-24', label:'Meeting evidence required', note:'Replaced the publication-only draft with documented weekly meetings, congregations or groups. Added the initial Chile records, family filters and dated publication examples where verified.'},
 ];
-const irelandEditions = [
- ['Romanian',jw('ro')],['Russian',jw('ru')],['Serbian',jw('sr-latn')],['Shona',jw('sn')],['Slovak',jw('sk')],['Somali','https://wol.jw.org/so/wol/h/r182/lp-so'],['Spanish',jw('es')],['Swahili',jw('sw')],['Swedish',jw('sv')],['Tagalog',jw('tl')],['Tamil',jw('ta')],['Telugu',jw('te')],['Thai',jw('th')],['Turkish',jw('tr')],['Ukrainian',jw('uk')],['Urdu',jw('ur')],['Vietnamese',jw('vi')],['Yoruba',jw('yo')]
-];
-function censusRow(name,source=wol,sourceLabel='JW library catalogue') {
- return evidence(name,'Recorded as a home language in the 2022 Irish census. JW publishes content in this language.',source,sourceLabel,cso,'Irish census · 2022');
-}
-const irl = window.atlas.find(country=>country.id==='IRL');
-irl.aliases = ['Irlanda', 'Republic of Ireland'];
-irl.coverage = 'National census and publication sources. The census groups some languages and does not identify every variety.';
-irl.languages[1].localLabel = 'Irish legislation';
-irl.languages.push(english,
- ...exactLibraryNames.map(name=>censusRow(name)),
- ...irelandEditions.map(([name,source])=>censusRow(name,source,source.includes('wol.jw.org')?'JW online library':'JW language edition')),
- evidence('Chichewa','Recorded as Nyanja (Chichewa) in Ireland’s 2022 census and Chichewa in the JW library.',wol,'JW library catalogue',cso,'Irish census · 2022'),
- evidence('Portuguese','The Irish census reports Portuguese without a country variant. JW offers Brazilian and European Portuguese editions.',jw('pt'),'Brazilian Portuguese',cso,'Irish census · 2022'),
- evidence('Punjabi','The Irish census reports Punjabi without identifying a script. JW offers Gurmukhi and Shahmukhi editions.',jw('pa'),'Gurmukhi edition',cso,'Irish census · 2022')
-);
-irl.languages.find(l=>l.name==='Portuguese').extra = {url:jw('pt-pt'),label:'European Portuguese'};
-irl.languages.find(l=>l.name==='Punjabi').extra = {url:jw('pnb'),label:'Shahmukhi edition'};
-const interpreting = 'https://journals.uni-lj.si/stridon/article/download/23781/19965/93262';
-const minorities = 'https://minorityrights.org/country/turkey/';
-const studies = [
- ['French',jw('fr')],['Macedonian',jw('mk')],['Pashto',jw('ps')],['Persian',jw('fa')],['Russian',jw('ru')],['Ukrainian',jw('uk')]
-];
-const cldrTurkey = [
- ['Abkhaz','https://wol.jw.org/ab/wol/h/r358/lp-abk','Known as Abkhazian in the territory-language reference.'],
- ['Adyghe',wol,''], ['Albanian',jw('sq'),''], ['Arabic',jw('ar'),'The country reference distinguishes Arabic from Levantine Arabic; no dialect assignment is made here.'],
- ['Azerbaijani',jw('az'),'Listed as Azeri in the territory-language reference. No script distribution is inferred.'], ['Bulgarian',jw('bg'),''], ['English',jw('en'),''],
- ['Georgian',jw('ka'),''], ['Greek',jw('el'),'This does not assign separately listed Pontic to the same edition.'], ['Kabardian','https://wol.jw.org/kbd/wol/h/r825/lp-kbr',''],
- ['Kazakh',jw('kk'),''], ['Serbian (Latin)',jw('sr-latn'),''], ['Uzbek',jw('uz-latn'),'The territory table does not give a local script breakdown.']
-];
-window.atlas.push({id:'TUR',name:'Türkiye',aliases:['Turkey','Turquía'],at:[561,103],label:[13,-12],region:'Europe and Asia',coverage:'National and regional sources. A complete country list is not verified.',languages:[
- evidence('Turkish','The Constitution names Turkish as the language of the State. JW publishes a Turkish-language edition.',jw('tr'),'Turkish edition','https://www.anayasa.gov.tr/media/7258/anayasa_eng.pdf','Constitution of Türkiye'),
- evidence('Turkish Sign Language','A national dictionary draws on Turkish Sign Language from 26 provinces. JW publishes a Turkish Sign Language edition.',jw('tsm'),'Language edition','https://tidsozluk.aile.gov.tr/en/proje_hakkinda.html','Turkish Sign Language Dictionary'),
- evidence('Kurdish Kurmanji','A country profile documents Kurmanji in Türkiye. JW’s Kurmanji edition is separate from its Caucasus edition.', 'https://www.jw.org/en/news/region/global/The-Book-of-Matthew-Released-in-Kurdish-Kurmanji-and-Kurdish-Kurmanji-Caucasus/','Publication announcement',minorities,'Country language profile'),
- evidence('German','Türkiye’s Ministry of Health lists German for its international health interpreting service. JW publishes a German edition. This does not measure resident speakers.',jw('de'),'German edition','https://yunusemredh.saglik.gov.tr/TR-1280444/tercumanlik-hizmetleri.html','Ministry of Health interpreting service'),
- evidence('Western Armenian','Western Armenian is documented in Türkiye. JW has a Western Armenian edition; this does not establish a local Eastern Armenian edition.',jw('hyw'),'Western Armenian edition','https://www.ethnologue.com/language/hyw/','Western Armenian profile'),
- ...cldrTurkey.map(([name,source,qualifier])=>evidence(name,`Listed for Türkiye in the CLDR territory-language estimates and available in the JW publication library.${qualifier?' '+qualifier:''}`,source,source===wol?'JW library catalogue':'JW publication edition',cldr,'CLDR territory data')),
- ...studies.map(([name,source])=>evidence(name,'Documented in a study of interpreting services in Türkiye and available on jw.org. This does not measure resident speakers.',source,'JW language edition',interpreting,'Interpreting study'))
-]});
-for(const country of window.atlas)country.languages.sort((a,b)=>a.name.localeCompare(b.name,'en'));
