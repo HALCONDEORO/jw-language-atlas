@@ -22,14 +22,14 @@ for(const c of window.atlas){
 const countryButtons=new Map();
 for(const c of window.atlas){const b=create('button',null,c.name);b.type='button';b.addEventListener('click',()=>select(c.id));get('countries').append(b);countryButtons.set(c.id,b);}
 function link(url,text){const a=create('a',null,text);a.href=url;return a;}
-function sourceLinks(l){const p=create('div','sources');p.append(link(l.source,l.sourceLabel+(l.year?` · ${l.year}`:'')));if(l.local)p.append(link(l.local,'Irish legislation'));return p;}
+function sourceLinks(l){const p=create('div','sources');p.append(link(l.source,l.sourceLabel+(l.year?` · ${l.year}`:'')));if(l.extra)p.append(link(l.extra.url,l.extra.label));if(l.local)p.append(link(l.local,l.localLabel||'Country evidence'));return p;}
 function select(id){selected=id;render();}
 function filters(){
   const q=normalize(get('search').value);
-  return window.atlas.map(c=>({...c,languages:c.languages.filter(l=>!q||normalize(c.name).includes(q)||normalize(l.name).includes(q))})).filter(c=>c.languages.length);
+  return window.atlas.map(c=>({...c,languages:c.languages.filter(l=>!q||[c.name,...(c.aliases||[])].some(name=>normalize(name).includes(q))||normalize(l.name).includes(q))})).filter(c=>c.languages.length);
 }
 function render(){
- shown=filters(); if(!shown.some(c=>c.id===selected))selected=shown[0]?.id||null;
+ shown=filters(); get('map-key-gap').textContent=get('search').value.trim()?'No match or no verified data':'No verified data'; if(!shown.some(c=>c.id===selected))selected=shown[0]?.id||null;
  for(const c of window.atlas){
    const visible=shown.some(s=>s.id===c.id), active=c.id===selected;
    byID.get(c.id)?.classList.toggle('featured',visible);byID.get(c.id)?.classList.toggle('active',active);
@@ -40,7 +40,13 @@ function render(){
  const country=shown.find(c=>c.id===selected), detail=get('detail');detail.replaceChildren();
  if(country){
   detail.append(create('div','eyekicker',country.region.toUpperCase()),create('h2',null,country.name),create('p','count',`${country.languages.length} documented ${country.languages.length===1?'language':'languages'} in this view`));
-  for(const l of country.languages){const row=create('div','entry'), title=create('h3',null,l.name);row.append(title,create('p',null,l.note),sourceLinks(l));detail.append(row);}
+  if(country.coverage)detail.append(create('p','count coverage',country.coverage));
+  for(const l of country.languages){
+   const compact=country.languages.length>8;
+   const row=create(compact?'details':'div','entry');
+   const title=create(compact?'summary':'h3',null,l.name);
+   row.append(title,create('p',null,l.note),sourceLinks(l));detail.append(row);
+  }
  }else detail.append(create('div','eyekicker','SEARCH'),create('h2',null,'No matches'),create('p','count','No documented entries match this search. Try another country or language, or clear the filter.'));
  const rows=get('rows');rows.replaceChildren();const count=shown.reduce((sum,c)=>sum+c.languages.length,0);get('caption').textContent=count?`${count} documented ${count===1?'entry':'entries'} across ${shown.length} ${shown.length===1?'country':'countries'}`:'No matches. Try another search or clear the filter.';
  for(const c of [...shown].sort((a,b)=>a.name.localeCompare(b.name))){for(const l of c.languages){const row=create('tr'), cell=create('td');cell.append(sourceLinks(l));const lang=create('td',null,l.name);row.append(create('td',null,c.name),lang,cell);rows.append(row);}}
