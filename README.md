@@ -4,9 +4,9 @@
 
 A small, independent static atlas of documented links between countries and languages with content on jw.org. It is not a census, a meeting directory, an official JW service, or a country-specific edition of jw.org.
 
-## Try the pilot
+## Explore the atlas
 
-Open `index.html` in a modern browser. Choose **Map** or **Table**, then select a country or search by country or language. The pilot has seven evidence-backed examples across Ireland, Mozambique and Spain. It intentionally does not give a completeness percentage, report meeting counts, or interpret missing evidence as zero.
+Open `index.html` in a modern browser. Choose **Map** or **Table**, then select a country or search by country or language. The atlas has 86 documented country–language links (Ireland 57, Türkiye 24, Spain 3, Mozambique 2). A link is a sourced positive example, not a count of people or meetings. It intentionally does not give a completeness percentage, report meeting counts, or interpret missing evidence as zero.
 
 ## What a row means
 
@@ -18,5 +18,11 @@ A row records evidence of both a country–language link and content published o
 - **Limits:** the [global content help page](https://www.jw.org/en/online-help/using-jw-org/find-content-in-different-language/) describes publication and site languages, not a country table. The [2025 country and territory report](https://www.jw.org/en/library/books/2025-Service-Year-Report-of-Jehovahs-Witnesses-Worldwide/2025-Country-and-Territory-Reports/) has aggregate figures but not country-by-language figures. Read the [JW.ORG Terms of Use](https://www.jw.org/en/terms-of-use/) before proposing any other data source or collection method.
 
 ## Source and publication notes
+
+### Ireland and Türkiye
+
+The Ireland pass uses the State, not the whole island. It checked every published language category in [CSO Census 2022 table F5029](https://data.gov.ie/dataset/f5029-ident-and-present-in-the-state-who-spoke-a-language-other-than-irish-or-english-at-home-9896) and also checked the constitutional languages and Irish Sign Language legislation. Generic buckets such as “Other Asian” are not languages. Five labels are not mapped to a specific JW edition: Chinese, nec; Filipino (separate from Tagalog in the CSO table); Kurdish (variety not specified); Sign Language (Not Specified); and Irish cant (no JW edition verified). Portuguese and Punjabi are single census rows with links to documented editions; the table does not show which variety or writing system is used by the people counted. The table labels do not describe all present-day languages or every local variety.
+
+For Türkiye, the nationwide pass consulted the constitution, the national Turkish Sign Language Dictionary, [CLDR territory-language estimates](https://www.unicode.org/cldr/charts/50/supplemental/territory_language_information.html), the [Minority Rights Group country profile](https://minorityrights.org/country/turkey/), the [Laz Institute language survey](https://www.lazenstitu.com/wp-content/uploads/2024/10/Endangered-language-in-turkey-for-web.pdf) and a [published interpreting study](https://journals.uni-lj.si/stridon/article/download/23781/19965/93262). These have different scopes: an interpreting service documents a language used or offered in a specific setting, not a population estimate. Candidates such as Abaza (distinct from Abkhaz), Azerbaijani in Arabic script, Balkan Gagauz Turkish, Kara-Kalpak, Kirmanjki/Zazaki, Ladino, Laz, Levantine Arabic, Pontic/Romeyka, and Turoyo are not listed as verified without a matching publication source. The local Kyrgyz estimate specifies Latin script; the JW edition verified is Cyrillic and no equivalence is assumed. Regional Romani varieties and the Assyrian/Neo-Aramaic labels remain open where the source variants do not line up. Claims of completeness would require independent evidence neither country currently provides.
 
 Evidence reviewed 24 December 2026. `assets/evidence.js` has the row-level links. The base map is adapted from [Natural Earth Admin 0 Countries, v5.1.1](https://www.naturalearthdata.com/downloads/110m-cultural-vectors/110m-admin-0-countries/) ([public-domain terms](https://www.naturalearthdata.com/about/terms-of-use/)). The overview omits Antarctica; boundaries are illustrative and are not a position on territorial status. The site is plain HTML, CSS and JavaScript with locally bundled map geometry. It can be published on [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) without a server or external map service.
