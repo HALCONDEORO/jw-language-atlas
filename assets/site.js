@@ -35,6 +35,27 @@ function sourceLinks(l){
  const item=l.publication;
  if(item){const q=create('p','publication');q.append(create('strong',null,'Publication: '),link(item.url,item.title),create('span',null,' · '+item.date));p.append(q);}
  else p.append(create('p','publication','Dated publication not yet verified'));
+ const sample=l.meetingSample;
+ if(sample!==undefined){
+   const info=create('div','publication');
+   info.append(create('p',null,'Observed in the meeting locator, not a national total · 2026-12-24'));
+   if(sample){
+     const groupText=sample.groups ? `${sample.groups} explicitly labeled ${sample.groups===1?'group':'groups'}.` : 'No observed card carried a group label.';
+     info.append(create('p',null,`${sample.cards} distinct cards linked to Spain in the sampled views. ${groupText} ${sample.untyped} without an explicit type. No observed card carried a congregation label.`));
+     const detail=create('details',null), items=create('ul');
+     detail.append(create('summary',null,'Sampled views and counting method'));
+     detail.append(create('p',null,'The view may change. Links identify search criteria, not saved snapshots. A search location does not define the country or region of every card. Only cards with a verified Spanish address were counted; matching cards across these views were counted once.'));
+     for(const view of sample.views){const li=create('li');li.append(link(view.url,view.location),create('span',null,` · ${view.observedCards} Spanish cards observed · ${view.observedAt.replace('T',' ').replace('Z',' UTC')}`));items.append(li);}
+     detail.append(items,link('https://hub.jw.org/meetings/en/help','How the locator works'));info.append(detail);
+   }else info.append(create('p',null,'This exact language filter was not found. The locator offers “Portuguese,” but its match to “Portuguese (Portugal)” was not verified.'));
+   p.append(info);
+ }
+ const official=l.officialFigure;
+ if(official){
+   const o=create('p','publication');
+   o.append(create('strong',null,'Separate official JW report: '),create('span',null,`${official.congregations} congregations; ${official.groups===null?'number of groups not reported':official.groups+' groups'}. `),link(official.url,`Published ${official.date}`),create('span',null,'. These dated figures are not added to the locator sample.'));
+   p.append(o);
+ }
  return p;
 }
 function familyChip(l){const f=families[l.family], chip=create('span','family-chip',f.name);chip.style.setProperty('--family',f.color);return chip;}
