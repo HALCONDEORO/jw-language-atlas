@@ -3,3 +3,4 @@
 @media(max-width:400px){.search{min-width:0}.segment button{min-width:54px}.search input{font-size:.85rem}}
 
 @media(max-width:560px){th:first-child{width:25%}th:nth-child(2){width:41%}td,th{font-size:.8rem;word-break:normal;overflow-wrap:normal}.sources a{overflow-wrap:normal}}
+.entry summary{cursor:pointer;font-weight:680;font-size:.93rem;min-height:25px}.entry summary::marker{color:var(--teal)}.entry[open] summary{margin-bottom:7px}.coverage{padding-top:0;font-size:.82rem}
